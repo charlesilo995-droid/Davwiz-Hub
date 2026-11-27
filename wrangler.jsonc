@@ -21,3 +21,14 @@
     }
   ]
 }
+# View all bookings
+npx wrangler d1 execute DB --remote --command="SELECT id, client_name, package_type, preferred_date, deposit_amount, status FROM bookings ORDER BY created_at DESC;"
+
+# View only pending bookings
+npx wrangler d1 execute DB --remote --command="SELECT id, client_name, package_type, deposit_amount FROM bookings WHERE status = 'pending' ORDER BY created_at DESC;"
+
+# Mark a booking as confirmed
+npx wrangler d1 execute DB --remote --command="UPDATE bookings SET status = 'confirmed' WHERE id = 'PASTE_BOOKING_ID_HERE';"
+
+# Mark a booking as completed
+npx wrangler d1 execute DB --remote --command="UPDATE bookings SET status = 'completed' WHERE id = 'PASTE_BOOKING_ID_HERE';"
