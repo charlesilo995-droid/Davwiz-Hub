@@ -6,3 +6,18 @@
     "directory": "./public"
   }
 }
+{
+  "name": "davwiz-hub",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./public"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "davwiz-hub-db",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ]
+}
