@@ -1,0 +1,39 @@
+const saveStatus = document.getElementById("saveStatus");
+
+bookingForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const payload = {
+    clientName: document.getElementById("clientName").value.trim(),
+    packageType: packageInput.value.trim(),
+    preferredDate: document.getElementById("preferredDate").value,
+    depositAmount: document.getElementById("depositAmount").value.trim(),
+    notes: document.getElementById("notes").value.trim()
+  };
+
+  const text = buildSummary();
+  const cleanPhone = CREATOR_WHATSAPP.replace(/\D/g, "");
+
+  summaryText.textContent = text;
+  outputBox.classList.remove("hidden");
+  waWarning.classList.toggle("hidden", cleanPhone !== "2348000000000" && cleanPhone.length >= 10);
+  whatsappLink.href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+  saveStatus.textContent = "Saving request...";
+
+  try {
+    const res = await fetch("/api/bookings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      const saved = await res.json();
+      saveStatus.textContent = `Saved to D1 database (Ref: ${saved.id.slice(0, 8)})`;
+    } else {
+      saveStatus.textContent = "Summary ready (could not save to database—still safe to copy/send on WhatsApp).";
+    }
+  } catch {
+    saveStatus.textContent = "Summary ready (offline/network issue—still safe to copy/send on WhatsApp).";
+  }
+});
