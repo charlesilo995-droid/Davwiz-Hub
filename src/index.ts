@@ -83,3 +83,51 @@ export default {
     }
   }
 };
+      // Filter bookings by optional ?status=pending|confirmed|completed
+      if (url.pathname === "/api/bookings" && request.method === "GET") {
+        const statusFilter = (url.searchParams.get("status") || "").trim().toLowerCase();
+
+        if (statusFilter && ALLOWED_BOOKING_STATUSES.has(statusFilter)) {
+          const { results } = await env.DB
+            .prepare("SELECT * FROM bookings WHERE status = ? ORDER BY created_at DESC LIMIT 50")
+            .bind(statusFilter)
+            .all();
+          return json({ bookings: results });
+        }
+
+        const { results } = await env.DB
+          .prepare("SELECT * FROM bookings ORDER BY created_at DESC LIMIT 50")
+          .all();
+        return json({ bookings: results });
+      }
+
+      // Update booking status via PATCH /api/bookings/<id>
+      const bookingMatch = url.pathname.match(/^\/api\/bookings\/([a-zA-Z0-9-]+)$/);
+      if (bookingMatch && request.method === "PATCH") {
+        const bookingId = bookingMatch[1];
+        const body = await request.json<{ status?: string }>();
+        const nextStatus = (body.status || "").trim().toLowerCase();
+
+        if (!ALLOWED_BOOKING_STATUSES.has(nextStatus)) {
+          return json(
+            { error: "Invalid status. Use: pending, confirmed, or completed" },
+            400
+          );
+        }
+
+        const result = await env.DB
+          .prepare("UPDATE bookings SET status = ? WHERE id = ?")
+          .bind(nextStatus, bookingId)
+          .run();
+
+        if ((result.meta?.changes ?? 0) === 0) {
+          return json({ error: "Booking not found" }, 404);
+        }
+
+        const updated = await env.DB
+          .prepare("SELECT * FROM bookings WHERE id = ?")
+          .bind(bookingId)
+          .first();
+
+        return json({ booking: updated, status: "updated" });
+      }
